@@ -112,7 +112,7 @@ Our trained models (Cell-DETR A & B) are included in the folder [`trained_models
 To load and test the trained Cell-DETR A model run
 
 ```
-python main.py --test --path_to_data "trapped_yeast_cell_dataset" --cuda_devices "0" --softmax --no_pac --no_deform_conv --no_pau --load_model "trained_models/Cell_DETR_A"
+python main.py --test --path_to_data "trapped_yeast_cell_dataset" --cuda_devices "0" --softmax --no_pac --no_deform_conv --no_pau --load_model "trained_models/Cell_DETR_A/detr_99.pt"
 ```
 
 to load and test the trained Cell-DETR B model run

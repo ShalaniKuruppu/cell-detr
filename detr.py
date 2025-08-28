@@ -3,7 +3,7 @@ from typing import Tuple, Type, Iterable
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from modules.modulated_deform_conv import ModulatedDeformConvPack
+# from modules.modulated_deform_conv import ModulatedDeformConvPack  # Disabled for CPU-only compatibility
 
 from backbone import Backbone, DenseNetBlock, StandardBlock, ResNetBlock
 from bounding_box_head import BoundingBoxHead
@@ -23,7 +23,7 @@ class CellDETR(nn.Module):
                  hidden_features=128,
                  backbone_channels: Tuple[Tuple[int, int], ...] = (
                          (1, 64), (64, 128), (128, 256), (256, 256)),
-                 backbone_block: Type = ResNetBlock, backbone_convolution: Type = ModulatedDeformConvPack,
+                 backbone_block: Type = ResNetBlock, backbone_convolution: Type = None,
                  backbone_normalization: Type = nn.BatchNorm2d, backbone_activation: Type = PAU,
                  backbone_pooling: Type = nn.AvgPool2d,
                  bounding_box_head_features: Tuple[Tuple[int, int], ...] = ((128, 64), (64, 16), (16, 4)),
@@ -39,7 +39,7 @@ class CellDETR(nn.Module):
                          (128 + 8, 128), (128, 64), (64, 32)),
                  segmentation_head_feature_channels: Tuple[int, ...] = (256, 128, 64),
                  segmentation_head_block: Type = ResPACFeaturePyramidBlock,
-                 segmentation_head_convolution: Type = ModulatedDeformConvPack,
+                 segmentation_head_convolution: Type = None,
                  segmentation_head_normalization: Type = nn.InstanceNorm2d,
                  segmentation_head_activation: Type = PAU,
                  segmentation_head_final_activation: Type = nn.Sigmoid) -> None:

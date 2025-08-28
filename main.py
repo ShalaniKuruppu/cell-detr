@@ -57,7 +57,8 @@ parser.add_argument("--no_pau", default=False, action="store_true",
 args = parser.parse_args()
 
 # Set device type
-device = "cpu" if args.cpu else "cuda"
+import torch
+device = "cuda" if torch.cuda.is_available() and not args.cpu else "cpu"
 
 # Set cuda devices
 os.environ["CUDA_VISIBLE_DEVICES"] = args.cuda_devices
@@ -67,14 +68,14 @@ setproctitle.setproctitle("Cell-DETR")
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
-from modules.modulated_deform_conv import ModulatedDeformConvPack
+# from modules.modulated_deform_conv import ModulatedDeformConvPack
 from pade_activation_unit.utils import PAU
 
 # Avoid data loader bug
-import resource
+# import resource  # Disabled for Windows compatibility
 
-rlimit = resource.getrlimit(resource.RLIMIT_NOFILE)
-resource.setrlimit(resource.RLIMIT_NOFILE, (2 ** 12, rlimit[1]))
+# rlimit = resource.getrlimit(resource.RLIMIT_NOFILE)  # Disabled for Windows compatibility
+# resource.setrlimit(resource.RLIMIT_NOFILE, (2 ** 12, rlimit[1]))  # Disabled for Windows compatibility
 
 from detr import CellDETR
 from dataset import CellInstanceSegmentation, collate_function_cell_instance_segmentation
@@ -87,15 +88,15 @@ if __name__ == '__main__':
     detr = CellDETR(num_classes=3 if args.three_classes else 2,
                     segmentation_head_block=ResPACFeaturePyramidBlock if not args.no_pac else ResFeaturePyramidBlock,
                     segmentation_head_final_activation=nn.Softmax if args.softmax else nn.Sigmoid,
-                    backbone_convolution=nn.Conv2d if args.no_deform_conv else ModulatedDeformConvPack,
-                    segmentation_head_convolution=nn.Conv2d if args.no_deform_conv else ModulatedDeformConvPack,
+                    backbone_convolution=nn.Conv2d,
+                    segmentation_head_convolution=nn.Conv2d,
                     transformer_activation=nn.LeakyReLU if args.no_pau else PAU,
                     backbone_activation=nn.LeakyReLU if args.no_pau else PAU,
                     bounding_box_head_activation=nn.LeakyReLU if args.no_pau else PAU,
                     classification_head_activation=nn.LeakyReLU if args.no_pau else PAU,
                     segmentation_head_activation=nn.LeakyReLU if args.no_pau else PAU)
     if args.load_model != "":
-        detr.load_state_dict(torch.load(args.load_model))
+        detr.load_state_dict(torch.load(args.load_model, map_location=torch.device('cpu')))
     # Print network
     print(detr)
     # Print number of parameters
@@ -114,15 +115,21 @@ if __name__ == '__main__':
     else:
         learning_rate_schedule = None
     # Init datasets
-    training_dataset = DataLoader(
-        CellInstanceSegmentation(path=os.path.join(args.path_to_data, "train"),
-                                 augmentation_p=args.augmentation_p, two_classes=not args.three_classes),
-        collate_fn=collate_function_cell_instance_segmentation, batch_size=args.batch_size, num_workers=20,
-        shuffle=True)
-    validation_dataset = DataLoader(
-        CellInstanceSegmentation(path=os.path.join(args.path_to_data, "val"),
-                                 augmentation_p=0.0, two_classes=not args.three_classes),
-        collate_fn=collate_function_cell_instance_segmentation, batch_size=1, num_workers=1, shuffle=False)
+    training_dataset = None
+    if not args.test:
+        training_dataset = DataLoader(
+            CellInstanceSegmentation(path=os.path.join(args.path_to_data, "train"),
+                                     augmentation_p=args.augmentation_p, two_classes=not args.three_classes),
+            collate_fn=collate_function_cell_instance_segmentation, batch_size=args.batch_size, num_workers=20,
+            shuffle=True)
+    validation_dataset = None
+    val_path = os.path.join(args.path_to_data, "val")
+    validation_dataset = None
+    if os.path.isdir(val_path) and os.path.isdir(os.path.join(val_path, "instances")):
+        validation_dataset = DataLoader(
+            CellInstanceSegmentation(path=val_path,
+                                     augmentation_p=0.0, two_classes=not args.three_classes),
+            collate_fn=collate_function_cell_instance_segmentation, batch_size=1, num_workers=1, shuffle=False)
     test_dataset = DataLoader(
         CellInstanceSegmentation(path=os.path.join(args.path_to_data, "test"),
                                  augmentation_p=0.0, two_classes=not args.three_classes),

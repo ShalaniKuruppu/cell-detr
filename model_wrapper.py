@@ -56,19 +56,30 @@ class ModelWrapper(object):
         self.loss_function = loss_function
         self.learning_rate_schedule = learning_rate_schedule
         self.device = device
-        self.save_data_path = save_data_path
+    def __init__(self, detr=None, optimizer=None, detr_optimizer=None, detr_segmentation_optimizer=None, matcher=None, loss_function=None, training_dataset=None, validation_dataset=None, test_dataset=None, save_data_path=None, use_telegram=False, device=None):
+        self.detr = detr
+        self.optimizer = optimizer
+        self.detr_optimizer = detr_optimizer
+        self.detr_segmentation_optimizer = detr_segmentation_optimizer
+        self.matcher = matcher
+        self.loss_function = loss_function
+        self.training_dataset = training_dataset
+        self.validation_dataset = validation_dataset
+        self.test_dataset = test_dataset
+        self.save_data_path = save_data_path if save_data_path is not None else "results"
         self.use_telegram = use_telegram
+        self.device = device
         # Init logger
         self.logger = misc.Logger()
         # Make directories to save logs, plots and models during training
-        time_and_date = str(datetime.now())
-        save_data_path = os.path.join(save_data_path, time_and_date)
-        os.makedirs(save_data_path, exist_ok=True)
-        self.path_save_models = os.path.join(save_data_path, "models")
+        time_and_date = str(datetime.now()).replace(":", "-")
+        save_data_path_full = os.path.join(self.save_data_path, time_and_date)
+        os.makedirs(save_data_path_full, exist_ok=True)
+        self.path_save_models = os.path.join(save_data_path_full, "models")
         os.makedirs(self.path_save_models, exist_ok=True)
-        self.path_save_plots = os.path.join(save_data_path, "plots")
+        self.path_save_plots = os.path.join(save_data_path_full, "plots")
         os.makedirs(self.path_save_plots, exist_ok=True)
-        self.path_save_metrics = os.path.join(save_data_path, "metrics")
+        self.path_save_metrics = os.path.join(save_data_path_full, "metrics")
         os.makedirs(self.path_save_metrics, exist_ok=True)
         # Init variable to store best mIoU
         self.best_miou = 0.0

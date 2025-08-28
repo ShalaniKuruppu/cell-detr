@@ -416,7 +416,7 @@ def plot_instance_segmentation_labels(instances: torch.Tensor, bounding_boxes: t
     bounding_boxes = bounding_boxes.detach().cpu().numpy()
     class_labels = class_labels.detach().cpu().numpy()
     # Init map to visualize instances
-    instances_map = np.zeros((instances.shape[1], instances.shape[2], 3), dtype=np.float)
+    instances_map = np.zeros((instances.shape[1], instances.shape[2], 3), dtype=float)
     # Init counters to track the number of cells and traps for different colours
     counter_cell_instance = 0
     counter_trap_instance = 0
@@ -444,7 +444,7 @@ def plot_instance_segmentation_labels(instances: torch.Tensor, bounding_boxes: t
     if white_background:
         for h in range(instances_map.shape[0]):
             for w in range(instances_map.shape[1]):
-                if np.alltrue(instances_map[h, w, :] == np.array([0.0, 0.0, 0.0])):
+                if np.all(instances_map[h, w, :] == np.array([0.0, 0.0, 0.0])):
                     instances_map[h, w, :] = np.array([1.0, 1.0, 1.0])
     # Plot image and instances
     ax.imshow(instances_map)
@@ -531,7 +531,7 @@ def plot_instance_segmentation_map_label(instances: torch.Tensor, class_labels: 
     instances = instances.detach().cpu().numpy()
     class_labels = class_labels.detach().cpu().numpy()
     # Init map to visualize instances
-    instances_map = np.zeros((instances.shape[1], instances.shape[2], 3), dtype=np.float)
+    instances_map = np.zeros((instances.shape[1], instances.shape[2], 3), dtype=float)
     # Init counters to track the number of cells and traps for different colours
     counter_cell_instance = 0
     counter_trap_instance = 0
@@ -559,7 +559,7 @@ def plot_instance_segmentation_map_label(instances: torch.Tensor, class_labels: 
     if white_background:
         for h in range(instances_map.shape[0]):
             for w in range(instances_map.shape[1]):
-                if np.alltrue(instances_map[h, w, :] == np.array([0.0, 0.0, 0.0])):
+                if np.all(instances_map[h, w, :] == np.array([0.0, 0.0, 0.0])):
                     instances_map[h, w, :] = np.array([1.0, 1.0, 1.0])
     # Plot image and instances
     ax.imshow(instances_map)

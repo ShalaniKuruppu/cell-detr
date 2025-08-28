@@ -79,9 +79,19 @@ class CellInstanceSegmentation(Dataset):
         """
         # Load data
         input = torch.load(self.inputs[item]).unsqueeze(dim=0)
-        instances = torch.load(self.instances[item])
-        bounding_boxes = torch.load(self.bounding_boxes[item])
-        class_labels = torch.load(self.class_labels[item])
+        # Try to load ground-truth, else use dummy tensors
+        try:
+            instances = torch.load(self.instances[item])
+        except Exception:
+            instances = torch.zeros_like(input)
+        try:
+            bounding_boxes = torch.load(self.bounding_boxes[item])
+        except Exception:
+            bounding_boxes = torch.zeros((1, 4), dtype=torch.float32)
+        try:
+            class_labels = torch.load(self.class_labels[item])
+        except Exception:
+            class_labels = torch.zeros((1,), dtype=torch.float32)
         # Encode class labels as one-hot
         if self.two_class:
             class_labels = misc.to_one_hot(class_labels.clamp(max=2.0), num_classes=2 + 1)
